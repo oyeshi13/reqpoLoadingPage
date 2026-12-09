@@ -1,0 +1,24 @@
+html {
+  min-width: 320px;
+  min-height: 100%;
+  background: #f7f9f7;
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+}
+
+button:focus-visible,
+a:focus-visible,
+select:focus-visible {
+  outline: 2px solid #46a184;
+  outline-offset: 3px;
+}
+
+::selection {
+  color: #1f5747;
+  background: #d8f0e2;
+}
