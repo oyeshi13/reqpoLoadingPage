@@ -1,10 +1,11 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { BrowserRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import {
   ArrowDown, ArrowDownRight, ArrowUp, ArrowUpRight, BarChart3, Bell, BookOpen,
   BriefcaseBusiness, Check, ChevronDown, ChevronRight, CircleHelp,
   Clock3, Compass, CreditCard, ExternalLink, Gift, Globe2, LayoutDashboard,
-  Lightbulb, Menu, PackageCheck, Play, Search, Settings2, ShieldCheck,
+  Lightbulb, Menu, PackageCheck, Play, Search, Settings2, ShieldCheck, ClipboardList,
   Sparkles, TrendingUp, Wallet, X,
 } from 'lucide-react'
 import {
@@ -12,6 +13,7 @@ import {
   getDemandProducts, getIndustryInsight, getPersonalizedContent, interestOptions,
   readPreferences, transactions,
 } from './data'
+import FormsFeature, { PublicFormPage } from './components/Forms/FormsFeature.jsx'
 import './App.css'
 
 const AnalyticsCharts = lazy(() => import('./AnalyticsCharts.jsx'))
@@ -20,6 +22,7 @@ const navigation = [
   { id: 'dashboard', label: 'Overview', icon: LayoutDashboard },
   { id: 'analytics', label: 'Analytics', icon: BarChart3 },
   { id: 'insights', label: 'Market insights', icon: Compass },
+  { id: 'forms', label: 'Forms', icon: ClipboardList },
   { id: 'preferences', label: 'Your interests', icon: Sparkles },
 ]
 const money = new Intl.NumberFormat('en-BD', { maximumFractionDigits: 0 })
@@ -259,9 +262,19 @@ function LoadingExperience({ preferences, recentlyShown, metrics, quick, onClose
   )
 }
 
-function App() {
+function WorkspaceApp() {
+  const location = useLocation()
+  const navigate = useNavigate()
   const [preferences, setPreferences] = useState(readPreferences)
-  const [page, setPage] = useState('dashboard')
+  const page = location.pathname === '/analytics'
+    ? 'analytics'
+    : location.pathname === '/insights'
+      ? 'insights'
+      : location.pathname === '/preferences'
+        ? 'preferences'
+        : location.pathname.startsWith('/forms')
+          ? 'forms'
+          : 'dashboard'
   const [period, setPeriod] = useState(1)
   const [showLoading, setShowLoading] = useState(false)
   const [quickLoading, setQuickLoading] = useState(false)
@@ -288,7 +301,8 @@ function App() {
   const selectedContent = useMemo(() => getPersonalizedContent(preferences, contentLibrary, { recentlyShown: recentContent, metrics }), [preferences, recentContent, metrics])
 
   const changePage = (nextPage, preview = false) => {
-    setPage(nextPage)
+    const paths = { dashboard: '/', analytics: '/analytics', insights: '/insights', forms: '/forms', preferences: '/preferences' }
+    navigate(paths[nextPage] || '/')
     setMobileNav(false)
     if (preview || nextPage === 'analytics' || nextPage === 'insights') {
       setQuickLoading(!preview)
@@ -366,7 +380,7 @@ function App() {
   const periodSelect = <label className="select-wrap"><span className="sr-only">Reporting period</span><select value={period} onChange={(event) => setPeriod(Number(event.target.value))}>{periodOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select><ChevronDown size={15} /></label>
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell ${page === 'forms' ? 'forms-app-mode' : ''}`}>
       <aside className={`sidebar ${mobileNav ? 'sidebar-open' : ''}`}>
         <a className="brand" href="#" onClick={(event) => { event.preventDefault(); changePage('dashboard') }}><span className="brand-mark">b.</span><span>brio<span className="brand-period">.</span></span></a>
         <div className="workspace-switch"><span className="workspace-avatar">N</span><span><strong>Nahar & Co.</strong><small>Business workspace</small></span><ChevronDown size={15} /></div>
@@ -465,6 +479,11 @@ function App() {
               </div><p className="source-disclaimer"><ShieldCheck size={14} />Demo summaries link to publisher sites. Headlines and summaries are illustrative and are not represented as current reporting.</p></section>
             </div>
           )}
+          {page === 'forms' && (
+            <div className="page-enter">
+              <FormsFeature />
+            </div>
+          )}
           {page === 'preferences' && (
             <div className="page-enter">
               <section className="welcome-row"><div><div className="eyebrow">MAKE IT YOURS</div><h1>A workspace that gets you.</h1><p>Choose what matters. Your preferences save automatically on this device.</p></div><button className="button-primary" type="button" onClick={preview}><Play size={16} fill="currentColor" /> Preview my experience</button></section>
@@ -498,6 +517,17 @@ function App() {
       </main>
       <AnimatePresence>{showLoading && <LoadingExperience key="loading" preferences={preferences} recentlyShown={recentContent} metrics={metrics} quick={quickLoading} onClose={finishLoading} />}</AnimatePresence>
     </div>
+  )
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/forms/f/:formId" element={<PublicFormPage />} />
+        <Route path="*" element={<WorkspaceApp />} />
+      </Routes>
+    </BrowserRouter>
   )
 }
 

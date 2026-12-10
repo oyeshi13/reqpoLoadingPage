@@ -18,6 +18,17 @@ npm run dev
 - **Market insights:** switch business categories to compare simulated product recommendations and sample industry summaries.
 - **Analytics:** change the reporting period to recalculate metrics from completed sample transactions and expenses.
 - Use **Preview loading experience** to see the animated mascot and rotating, preference-aware cards. The overlay can be closed or its story can be skipped.
+- **Forms:** open Forms in the sidebar to create, customize, publish, preview and collect responses. Forms and responses are persisted locally.
+
+## Custom forms
+
+- Form definitions are stored in `demoForms`.
+- Submitted responses are stored in `demoFormResponses`.
+- Supported questions include short answer, paragraph, multiple choice, checkboxes, dropdown, date, time, number, email, phone and linear rating.
+- The editor includes theme settings, respondent settings, standard and step-by-step layouts, live respondent preview, publishing controls, response analytics and CSV export. Forms pages use larger, centralized typography for improved readability.
+- Publishing creates a same-origin `/forms/f/:publicFormId` route and opens a sharing dialog with copy/open actions. The respondent view contains no owner dashboard or editing controls.
+- Form submissions are stored separately with a response ID, form ID, timestamp, respondent details (when collected) and question answers. The owner dashboard listens for updates in the same tab and across browser tabs.
+- The local demo link works only in the same browser profile/device because both form definitions and responses are stored in localStorage. Links do not share data across devices or users; production sharing requires a backend integration.
 
 ## Data and limitations
 
