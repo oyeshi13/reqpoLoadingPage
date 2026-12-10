@@ -5,7 +5,7 @@ import {
   ArrowDown, ArrowDownRight, ArrowUp, ArrowUpRight, BarChart3, Bell, BookOpen,
   BriefcaseBusiness, Check, ChevronDown, ChevronRight, CircleHelp,
   Clock3, Compass, CreditCard, ExternalLink, Gift, Globe2, LayoutDashboard,
-  Lightbulb, Menu, PackageCheck, Play, Search, Settings2, ShieldCheck, ClipboardList,
+  Lightbulb, Menu, PackageCheck, Play, Receipt, Search, Settings2, ShieldCheck, ClipboardList,
   Sparkles, TrendingUp, Wallet, X,
 } from 'lucide-react'
 import {
@@ -14,6 +14,7 @@ import {
   readPreferences, transactions,
 } from './data'
 import FormsFeature, { PublicFormPage } from './components/Forms/FormsFeature.jsx'
+import InvoiceDesigner from './components/Invoices/InvoiceDesigner.jsx'
 import './App.css'
 
 const AnalyticsCharts = lazy(() => import('./AnalyticsCharts.jsx'))
@@ -21,6 +22,7 @@ const AnalyticsCharts = lazy(() => import('./AnalyticsCharts.jsx'))
 const navigation = [
   { id: 'dashboard', label: 'Overview', icon: LayoutDashboard },
   { id: 'analytics', label: 'Analytics', icon: BarChart3 },
+  { id: 'invoices', label: 'Invoices', icon: Receipt },
   { id: 'insights', label: 'Market insights', icon: Compass },
   { id: 'forms', label: 'Forms', icon: ClipboardList },
   { id: 'preferences', label: 'Your interests', icon: Sparkles },
@@ -272,6 +274,8 @@ function WorkspaceApp() {
       ? 'insights'
       : location.pathname === '/preferences'
         ? 'preferences'
+      : location.pathname.startsWith('/invoices')
+        ? 'invoices'
         : location.pathname.startsWith('/forms')
           ? 'forms'
           : 'dashboard'
@@ -301,7 +305,7 @@ function WorkspaceApp() {
   const selectedContent = useMemo(() => getPersonalizedContent(preferences, contentLibrary, { recentlyShown: recentContent, metrics }), [preferences, recentContent, metrics])
 
   const changePage = (nextPage, preview = false) => {
-    const paths = { dashboard: '/', analytics: '/analytics', insights: '/insights', forms: '/forms', preferences: '/preferences' }
+    const paths = { dashboard: '/', analytics: '/analytics', invoices: '/invoices', insights: '/insights', forms: '/forms', preferences: '/preferences' }
     navigate(paths[nextPage] || '/')
     setMobileNav(false)
     if (preview || nextPage === 'analytics' || nextPage === 'insights') {
@@ -482,6 +486,11 @@ function WorkspaceApp() {
           {page === 'forms' && (
             <div className="page-enter">
               <FormsFeature />
+            </div>
+          )}
+          {page === 'invoices' && (
+            <div className="page-enter invoice-page-shell">
+              <InvoiceDesigner />
             </div>
           )}
           {page === 'preferences' && (
